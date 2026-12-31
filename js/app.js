@@ -212,6 +212,8 @@
       btn.classList.toggle('active', btn.dataset.speed === st.settings.readSpeed);
     });
 
+    renderAdaptiveLadderHud();
+
     const pill = $('#active-topic-filter-pill');
     if (session.topicFilter && DATA.topics[session.topicFilter]) {
       pill.classList.remove('hidden');
@@ -225,6 +227,64 @@
       ? `${Math.round((session.correctCount / session.answeredCount) * 100)}%`
       : '—';
     updateHeaderStats();
+  }
+
+  function renderAdaptiveLadderHud() {
+    const st = Adaptive.getState();
+    const hud = $('#adaptive-ladder-hud');
+    if (!hud) return;
+
+    const isAdaptive = st.mode === 'adaptive';
+    hud.classList.toggle('hidden', !isAdaptive);
+    if (!isAdaptive) return;
+
+    const ladder = st.adaptiveLadder;
+    const meta = Adaptive.getLevelMeta(ladder.level);
+    $('#hud-level-pill').textContent = `Level ${ladder.level} / 5 • ${meta.name}`;
+    $('#hud-level-note').textContent = ladder.lastNote;
+
+    const deltaEl = $('#hud-delta-badge');
+    if (ladder.lastDelta > 0) {
+      deltaEl.textContent = '▲ LEVEL UP!';
+      deltaEl.className = 'adaptive-delta-badge up';
+    } else if (ladder.lastDelta < 0) {
+      deltaEl.textContent = '▼ EASED DOWN';
+      deltaEl.className = 'adaptive-delta-badge down';
+    } else {
+      deltaEl.className = 'adaptive-delta-badge hidden';
+    }
+
+    const stepsEl = $('#hud-ladder-steps');
+    stepsEl.innerHTML = [1, 2, 3, 4, 5].map(lv => {
+      const m = Adaptive.getLevelMeta(lv);
+      const cls = lv === ladder.level ? 'current' : (lv < ladder.level ? 'passed' : '');
+      return `
+        <button type="button" class="ladder-step ${cls}" data-set-lv="${lv}" title="Click to jump to Level ${lv} (${m.name}): ${m.desc}">
+          <span class="ladder-step-num">Lv ${lv}</span>
+          <span class="ladder-step-lbl">${m.name}</span>
+        </button>
+      `;
+    }).join('');
+
+    stepsEl.querySelectorAll('[data-set-lv]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetLv = Number(btn.dataset.setLv);
+        if (targetLv === Adaptive.getState().adaptiveLadder.level) return;
+        Adaptive.setAdaptiveLevel(targetLv);
+        showToast(`Adaptive difficulty set to Level ${targetLv} (${Adaptive.getLevelMeta(targetLv).name})`);
+        loadNextQuestion();
+      });
+    });
+
+    const pipsEl = $('#hud-trajectory-pips');
+    if (!ladder.history.length) {
+      pipsEl.innerHTML = '<span class="small muted">Answer questions to watch difficulty adapt in real time</span>';
+    } else {
+      pipsEl.innerHTML = ladder.history.map(item => {
+        const arrow = item.delta > 0 ? '▲' : (item.delta < 0 ? '▼' : '');
+        return `<span class="traj-pip ${item.correct ? 'ok' : 'miss'}" title="${item.topicShort} (Level ${item.level})">${item.correct ? '✓' : '✕'} L${item.level}${arrow}</span>`;
+      }).join('');
+    }
   }
 
   function renderPracticeSidebar() {
@@ -341,7 +401,12 @@
     subjBadge.className = `q-subject-badge ${q.subject}`;
 
     $('#q-topic-badge').textContent = topic.shortName;
-    $('#q-diff-badge').textContent = Adaptive.getTierName(q.difficulty);
+    if (st.mode === 'adaptive') {
+      const qLv = Adaptive.getQuestionLevel(q);
+      $('#q-diff-badge').textContent = `Level ${qLv} • ${Adaptive.getLevelMeta(qLv).name}`;
+    } else {
+      $('#q-diff-badge').textContent = Adaptive.getTierName(q.difficulty);
+    }
     $('#q-adaptive-reason').textContent = session.currentReason;
     $('#q-format-tag').textContent = q.format === 'mc' ? 'Multiple Choice (W, X, Y, Z)' : 'Short Answer';
     $('#q-topic-mastery').textContent = `Topic Mastery: ${topicSt.mastery}%`;
@@ -363,8 +428,8 @@
     syncPracticeChrome();
     renderPracticeSidebar();
 
-    if (st.mode === 'coach') {
-      // Adaptive Coach Mode: full question & inputs visible immediately, no timer stress
+    if (st.mode === 'coach' || st.mode === 'adaptive') {
+      // Adaptive Difficulty & Guided Coach Modes: full question & inputs visible immediately
       $('#buzzer-hud').classList.add('hidden');
       $('#buzzer-action-area').classList.add('hidden');
       $('#hint-row').classList.remove('hidden');
@@ -589,12 +654,20 @@
     if (isCorrect) {
       $('#verdict-title').textContent = `Correct! +${pts} Points`;
       let sub = `Topic Mastery is now ${outcome.topicMastery}%`;
-      if (outcome.tierChange > 0) sub += ` • 🎉 Leveled up to ${Adaptive.getTierName(outcome.topicTier)}!`;
+      if (st.mode === 'adaptive') {
+        sub = outcome.levelNote;
+      } else if (outcome.tierChange > 0) {
+        sub += ` • 🎉 Leveled up to ${Adaptive.getTierName(outcome.topicTier)}!`;
+      }
       $('#verdict-subtitle').textContent = sub;
+      if (st.mode === 'adaptive' && outcome.levelDelta > 0) {
+        showToast(`▲ Level Up! Now at Level ${outcome.levelAfter} (${Adaptive.getLevelMeta(outcome.levelAfter).name})`);
+      }
     } else {
       const penText = pts < 0 ? ` (${pts} pt interrupt penalty)` : '';
       $('#verdict-title').textContent = timedOut ? `Time's Up!${penText}` : `Not quite!${penText}`;
-      $('#verdict-subtitle').textContent = `Correct answer: ${canonicalAns} • Scheduled for spaced review`;
+      const adaptNote = st.mode === 'adaptive' ? ` • ${outcome.levelNote}` : ' • Scheduled for spaced review';
+      $('#verdict-subtitle').textContent = `Correct answer: ${canonicalAns}${adaptNote}`;
     }
 
     // Allow self-override on Short Answer misses (if student actually typed something)
@@ -875,9 +948,9 @@
         <div class="kpi-sub">Current streak: ${st.totals.streak}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Topics Mastered (≥75%)</div>
-        <div class="kpi-val">${masteredCount} / ${allTopics.length}</div>
-        <div class="kpi-sub">${st.reviewQueue.length} queued for spaced review</div>
+        <div class="kpi-label">Adaptive Peak Level</div>
+        <div class="kpi-val">Lv ${st.adaptiveLadder.peakLevel} / 5</div>
+        <div class="kpi-sub">Current: Lv ${st.adaptiveLadder.level} (${Adaptive.getLevelMeta(st.adaptiveLadder.level).name}) • ${masteredCount}/${allTopics.length} mastered</div>
       </div>
     `;
 
@@ -975,7 +1048,7 @@
 
     // Home CTAs
     $('#btn-start-adaptive').addEventListener('click', () => {
-      Adaptive.setMode('coach');
+      Adaptive.setMode('adaptive');
       session.topicFilter = null;
       session.pendingBonusSubject = null;
       session.currentQ = null;
@@ -1143,11 +1216,11 @@
       const k = e.key.toUpperCase();
       if (['W', 'X', 'Y', 'Z'].includes(k) && session.currentQ?.format === 'mc') {
         const st = Adaptive.getState();
-        if (st.mode === 'coach' || session.isBonus || session.buzzPhase === 'buzzed') {
+        if (st.mode === 'coach' || st.mode === 'adaptive' || session.isBonus || session.buzzPhase === 'buzzed') {
           e.preventDefault();
           handleAnswerSubmit(k);
         }
-      } else if (k === 'H' && Adaptive.getState().mode === 'coach') {
+      } else if (k === 'H' && (Adaptive.getState().mode === 'coach' || Adaptive.getState().mode === 'adaptive')) {
         e.preventDefault();
         $('#btn-show-hint').click();
       }

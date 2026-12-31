@@ -699,6 +699,10 @@ kbd {
   margin-bottom: 1rem;
 }
 
+.mode-cards.three-col {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .mode-card {
   text-align: left;
   background: var(--bg);
@@ -734,8 +738,9 @@ kbd {
   border-radius: 6px;
 }
 
-.mode-badge.coach  { background: var(--biology-soft); color: var(--biology); }
-.mode-badge.buzzer { background: var(--earth-soft); color: var(--earth); }
+.mode-badge.adaptive { background: var(--accent-soft); color: var(--accent); }
+.mode-badge.coach    { background: var(--biology-soft); color: var(--biology); }
+.mode-badge.buzzer   { background: var(--earth-soft); color: var(--earth); }
 
 .mode-tag {
   font-size: 0.72rem;
@@ -922,6 +927,156 @@ kbd {
   border-radius: var(--radius-md);
   padding: 0.9rem 1.1rem;
   margin-bottom: 1rem;
+}
+
+/* ==================== LIVE ADAPTIVE DIFFICULTY HUD ==================== */
+.adaptive-hud {
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1.1rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.adaptive-hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.adaptive-hud-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.adaptive-lv-pill {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.adaptive-delta-badge {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  animation: fadeIn 0.2s ease;
+}
+
+.adaptive-delta-badge.up {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.adaptive-delta-badge.down {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.ladder-steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.45rem;
+}
+
+.ladder-step {
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text-muted);
+  border-radius: 10px;
+  padding: 0.42rem 0.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
+}
+
+.ladder-step:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.ladder-step.passed {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
+}
+
+.ladder-step.current {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+  transform: translateY(-1px);
+}
+
+.ladder-step-num {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.ladder-step-lbl {
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.adaptive-hud-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+}
+
+.trajectory-pips {
+  display: flex;
+  align-items: center;
+  gap: 0.32rem;
+  flex-wrap: wrap;
+}
+
+.traj-pip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.16rem 0.45rem;
+  border-radius: 6px;
+}
+
+.traj-pip.ok {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.traj-pip.miss {
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .teach-banner-content {
@@ -2170,8 +2325,15 @@ kbd {
     padding: 0.45rem 0.4rem;
     font-size: 0.82rem;
   }
-  .subject-grid, .subject-grid.compact-grid, .mode-cards, .choices-grid, .teach-grid-2 {
+  .subject-grid, .subject-grid.compact-grid, .mode-cards, .mode-cards.three-col, .choices-grid, .teach-grid-2 {
     grid-template-columns: 1fr;
+  }
+  .ladder-steps {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.25rem;
+  }
+  .ladder-step-lbl {
+    display: none;
   }
   .hero-card, .question-card, .lesson-stage {
     padding: 1.2rem;

@@ -82,7 +82,7 @@
             </p>
             <div class="hero-cta-row">
               <button class="btn btn-primary btn-lg" id="btn-start-adaptive" type="button">
-                Start Adaptive Session →
+                📈 Start Adaptive Mode →
               </button>
               <button class="btn btn-secondary btn-lg" id="btn-start-buzzer" type="button">
                 ⚡ Buzzer Round
@@ -122,14 +122,23 @@
             <div class="panel-header compact">
               <h2>Practice Mode</h2>
             </div>
-            <div class="mode-cards" id="mode-selector">
-              <button class="mode-card selected" data-mode="coach" type="button">
+            <div class="mode-cards three-col" id="mode-selector">
+              <button class="mode-card selected" data-mode="adaptive" type="button">
                 <div class="mode-card-top">
-                  <span class="mode-badge coach">Adaptive Coach</span>
+                  <span class="mode-badge adaptive">Adaptive Difficulty</span>
                   <span class="mode-tag">Recommended</span>
                 </div>
-                <h3>Guided Learning + Adaptive Quiz</h3>
-                <p>No rush. Get concept hints, instant NSB buzzword breakdowns, and automatic mini-lessons when you miss a topic.</p>
+                <h3>Dynamic 5-Level Ramp</h3>
+                <p>Automatically ramps difficulty UP (▲) on streaks and eases DOWN (▼) on misses from Level 1 Starter to Level 5 Nationals Boss—with full teaching feedback.</p>
+              </button>
+
+              <button class="mode-card" data-mode="coach" type="button">
+                <div class="mode-card-top">
+                  <span class="mode-badge coach">Guided Coach</span>
+                  <span class="mode-tag">Topic Mastery</span>
+                </div>
+                <h3>Study + Topic Calibration</h3>
+                <p>Untimed topic-by-topic learning with hints, NSB buzzword triggers, and automatic mini-lessons when you miss a concept.</p>
               </button>
 
               <button class="mode-card" data-mode="buzzer" type="button">
@@ -137,7 +146,7 @@
                   <span class="mode-badge buzzer">Buzzer Match</span>
                   <span class="mode-tag">NSB Rules</span>
                 </div>
-                <h3>Live Moderator + Toss-up / Bonus</h3>
+                <h3>Live Moderator + Bonus</h3>
                 <p>Questions stream word-by-word. Hit <kbd>Space</kbd> to buzz in early! Score 4 pts on Toss-ups to unlock 10-pt Bonus questions.</p>
               </button>
             </div>
@@ -198,8 +207,9 @@
             <div class="session-bar">
               <div class="session-bar-left">
                 <div class="segmented-control" role="group" aria-label="Practice mode">
-                  <button class="seg-btn active" data-switch-mode="coach" type="button">Adaptive Coach</button>
-                  <button class="seg-btn" data-switch-mode="buzzer" type="button">⚡ Buzzer Match</button>
+                  <button class="seg-btn active" data-switch-mode="adaptive" type="button">📈 Adaptive</button>
+                  <button class="seg-btn" data-switch-mode="coach" type="button">📖 Coach</button>
+                  <button class="seg-btn" data-switch-mode="buzzer" type="button">⚡ Buzzer</button>
                 </div>
                 <span class="topic-filter-pill hidden" id="active-topic-filter-pill">
                   <span id="active-topic-filter-text">Topic</span>
@@ -216,6 +226,26 @@
                   <span class="mini-val" id="sess-acc">—</span>
                 </div>
                 <button class="btn btn-sm btn-ghost" id="btn-quick-subjects" type="button">Subjects (<span id="practice-subj-count">2</span>)</button>
+              </div>
+            </div>
+
+            <!-- Live 5-Level Adaptive Difficulty HUD (shown in Adaptive mode) -->
+            <div id="adaptive-ladder-hud" class="adaptive-hud">
+              <div class="adaptive-hud-top">
+                <div class="adaptive-hud-title">
+                  <span class="adaptive-lv-pill" id="hud-level-pill">Level 2 / 5 • Foundations</span>
+                  <span class="adaptive-delta-badge hidden" id="hud-delta-badge">▲ LEVEL UP</span>
+                </div>
+                <span class="small muted" id="hud-level-note">Answer 2 in a row to level up ▲</span>
+              </div>
+              <div class="ladder-steps" id="hud-ladder-steps" role="group" aria-label="Adaptive difficulty levels">
+                <!-- 5 interactive steps rendered by JS -->
+              </div>
+              <div class="adaptive-hud-bottom">
+                <span class="small muted">Recent trajectory:</span>
+                <div class="trajectory-pips" id="hud-trajectory-pips">
+                  <span class="small muted">Answer questions to see live difficulty ramp</span>
+                </div>
               </div>
             </div>
 
