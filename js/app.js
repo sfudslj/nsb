@@ -407,6 +407,15 @@
     } else {
       $('#q-diff-badge').textContent = Adaptive.getTierName(q.difficulty);
     }
+    const srcBadge = $('#q-source-badge');
+    if (srcBadge) {
+      if (q.source) {
+        srcBadge.textContent = q.source;
+        srcBadge.classList.remove('hidden');
+      } else {
+        srcBadge.classList.add('hidden');
+      }
+    }
     $('#q-adaptive-reason').textContent = session.currentReason;
     $('#q-format-tag').textContent = q.format === 'mc' ? 'Multiple Choice (W, X, Y, Z)' : 'Short Answer';
     $('#q-topic-mastery').textContent = `Topic Mastery: ${topicSt.mastery}%`;

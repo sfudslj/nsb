@@ -1165,6 +1165,16 @@ kbd {
   border: 1px solid var(--border);
 }
 
+.q-source-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background: var(--energy-soft);
+  color: var(--energy);
+}
+
 .q-actions-top {
   display: flex;
   align-items: center;
