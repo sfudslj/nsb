@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BowlLab — Adaptive Middle School Science Bowl Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button class="brand" id="nav-home-brand" type="button" aria-label="Go to Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+              <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2.2" opacity="0.25"/>
+              <ellipse cx="16" cy="16" rx="12" ry="5" transform="rotate(35 16 16)" stroke="currentColor" stroke-width="2"/>
+              <ellipse cx="16" cy="16" rx="12" ry="5" transform="rotate(-35 16 16)" stroke="currentColor" stroke-width="2"/>
+              <circle cx="16" cy="16" r="3" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">BowlLab</span>
+            <span class="brand-sub">MS Science Bowl</span>
+          </span>
+        </button>
+
+        <nav class="nav-tabs" aria-label="Primary navigation">
+          <button class="nav-tab active" data-view="home" type="button">
+            <span class="nav-icon">⌂</span>
+            <span>Setup</span>
+          </button>
+          <button class="nav-tab" data-view="practice" type="button">
+            <span class="nav-icon">⚡</span>
+            <span>Practice</span>
+          </button>
+          <button class="nav-tab" data-view="learn" type="button">
+            <span class="nav-icon">🔬</span>
+            <span>Learn Lab</span>
+          </button>
+          <button class="nav-tab" data-view="progress" type="button">
+            <span class="nav-icon">📊</span>
+            <span>Mastery</span>
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <div class="stat-pill" title="Current answer streak">
+            <span class="stat-icon">🔥</span>
+            <span id="hdr-streak">0</span>
+          </div>
+          <div class="stat-pill points-pill" title="Total Science Bowl points earned">
+            <span class="stat-icon">★</span>
+            <span id="hdr-points">0</span>
+            <span class="stat-label">pts</span>
+          </div>
+          <button class="icon-btn" id="theme-toggle" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+            <span id="theme-icon">☾</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Views -->
+    <main class="main-content">
+
+      <!-- ==================== HOME / SETUP VIEW ==================== -->
+      <section id="view-home" class="view active">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <div class="eyebrow">Middle School National Science Bowl • Adaptive Tutor</div>
+            <h1>Learn the science.<br/>Beat the buzzer.</h1>
+            <p class="hero-desc">
+              Master Middle School Science Bowl with interactive concept labs, adaptive difficulty,
+              spaced repetition, and authentic Toss-up &amp; Bonus buzzer rounds. Built deep for
+              <strong>Physical Science</strong> and <strong>Biology</strong>, with optional essentials in
+              Earth &amp; Space and Energy &amp; Math.
+            </p>
+            <div class="hero-cta-row">
+              <button class="btn btn-primary btn-lg" id="btn-start-adaptive" type="button">
+                Start Adaptive Session →
+              </button>
+              <button class="btn btn-secondary btn-lg" id="btn-start-buzzer" type="button">
+                ⚡ Buzzer Round
+              </button>
+              <button class="btn btn-ghost btn-lg" id="btn-open-learn" type="button">
+                Explore Learn Lab
+              </button>
+            </div>
+          </div>
+          <div class="hero-status-panel" id="home-readiness-panel">
+            <!-- Populated dynamically with user's adaptive level & recommended next topic -->
+          </div>
+        </div>
+
+        <!-- 1-4 Subject Selector -->
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Choose Your Subjects <span class="count-badge" id="subject-count-badge">2 of 4 active</span></h2>
+              <p class="muted">Select anywhere from <strong>1 to 4 subjects</strong>. Your practice queue, buzzer rounds, and Learn Lab adapt immediately.</p>
+            </div>
+            <div class="preset-row">
+              <button class="chip-btn" data-preset="core" type="button">Physical + Bio (Default)</button>
+              <button class="chip-btn" data-preset="physical" type="button">Physical Only</button>
+              <button class="chip-btn" data-preset="all" type="button">All 4 Subjects</button>
+            </div>
+          </div>
+
+          <div class="subject-grid" id="subject-selector-grid">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+        <!-- Mode & Adaptive Settings -->
+        <section class="two-col-grid">
+          <div class="panel">
+            <div class="panel-header compact">
+              <h2>Practice Mode</h2>
+            </div>
+            <div class="mode-cards" id="mode-selector">
+              <button class="mode-card selected" data-mode="coach" type="button">
+                <div class="mode-card-top">
+                  <span class="mode-badge coach">Adaptive Coach</span>
+                  <span class="mode-tag">Recommended</span>
+                </div>
+                <h3>Guided Learning + Adaptive Quiz</h3>
+                <p>No rush. Get concept hints, instant NSB buzzword breakdowns, and automatic mini-lessons when you miss a topic.</p>
+              </button>
+
+              <button class="mode-card" data-mode="buzzer" type="button">
+                <div class="mode-card-top">
+                  <span class="mode-badge buzzer">Buzzer Match</span>
+                  <span class="mode-tag">NSB Rules</span>
+                </div>
+                <h3>Live Moderator + Toss-up / Bonus</h3>
+                <p>Questions stream word-by-word. Hit <kbd>Space</kbd> to buzz in early! Score 4 pts on Toss-ups to unlock 10-pt Bonus questions.</p>
+              </button>
+            </div>
+
+            <div class="settings-row">
+              <label class="toggle-setting">
+                <input type="checkbox" id="opt-auto-teach" checked />
+                <span>Auto-open mini-lesson after missing 2 in a topic</span>
+              </label>
+              <label class="toggle-setting">
+                <input type="checkbox" id="opt-interrupt-penalty" />
+                <span>Strict NSB interrupt penalty (-4 pts on wrong early buzz)</span>
+              </label>
+              <label class="toggle-setting">
+                <input type="checkbox" id="opt-include-short" checked />
+                <span>Include Short Answer questions (alongside W/X/Y/Z)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header compact">
+              <h2>How Adaptive Learning Works</h2>
+            </div>
+            <ul class="feature-list">
+              <li>
+                <span class="feature-num">1</span>
+                <div>
+                  <strong>Dynamic Difficulty Tiers</strong>
+                  <p>Starts at <em>Foundations</em> and climbs through <em>Regional</em> to <em>Nationals</em> per topic based on your accuracy and confidence.</p>
+                </div>
+              </li>
+              <li>
+                <span class="feature-num">2</span>
+                <div>
+                  <strong>Teach-First Remediation</strong>
+                  <p>Miss a concept? BowlLab teaches the exact mental model, formula, and NSB buzzword triggers—then re-tests you after a few questions.</p>
+                </div>
+              </li>
+              <li>
+                <span class="feature-num">3</span>
+                <div>
+                  <strong>Interactive Concept Labs</strong>
+                  <p>Experiment directly with Newton's Laws, Ohm's Law circuits, waves, Bohr atoms, pH scales, and Punnett squares to lock in intuition.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================== PRACTICE / BUZZER VIEW ==================== -->
+      <section id="view-practice" class="view">
+        <div class="practice-layout">
+          <!-- Left / Main Arena -->
+          <div class="arena-main">
+            <!-- Session Bar -->
+            <div class="session-bar">
+              <div class="session-bar-left">
+                <div class="segmented-control" role="group" aria-label="Practice mode">
+                  <button class="seg-btn active" data-switch-mode="coach" type="button">Adaptive Coach</button>
+                  <button class="seg-btn" data-switch-mode="buzzer" type="button">⚡ Buzzer Match</button>
+                </div>
+                <span class="topic-filter-pill hidden" id="active-topic-filter-pill">
+                  <span id="active-topic-filter-text">Topic</span>
+                  <button id="btn-clear-topic-filter" type="button" title="Return to all selected subjects">×</button>
+                </span>
+              </div>
+              <div class="session-bar-right">
+                <div class="mini-metric">
+                  <span class="mini-label">Session</span>
+                  <span class="mini-val" id="sess-score">0 pts</span>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-label">Accuracy</span>
+                  <span class="mini-val" id="sess-acc">—</span>
+                </div>
+                <button class="btn btn-sm btn-ghost" id="btn-quick-subjects" type="button">Subjects (<span id="practice-subj-count">2</span>)</button>
+              </div>
+            </div>
+
+            <!-- Adaptive Coach Pre-Teach Banner (shown when adaptive engine recommends learning a concept first) -->
+            <div id="adaptive-teach-banner" class="teach-banner hidden">
+              <div class="teach-banner-content">
+                <span class="teach-banner-icon">💡</span>
+                <div>
+                  <strong id="teach-banner-title">Coach Suggestion: Quick Concept Check</strong>
+                  <p id="teach-banner-desc">You've missed a couple of questions in this topic. Take 45 seconds to review the interactive guide!</p>
+                </div>
+              </div>
+              <div class="teach-banner-actions">
+                <button class="btn btn-primary btn-sm" id="btn-open-suggested-lesson" type="button">Open Mini-Lesson</button>
+                <button class="btn btn-ghost btn-sm" id="btn-dismiss-teach-banner" type="button">Keep Practicing</button>
+              </div>
+            </div>
+
+            <!-- Main Question Card -->
+            <article class="question-card" id="question-card">
+              <div class="q-meta-row">
+                <div class="q-badges">
+                  <span class="q-round-badge tossup" id="q-round-badge">TOSS-UP • 4 PTS</span>
+                  <span class="q-subject-badge" id="q-subject-badge">Physical Science</span>
+                  <span class="q-topic-badge" id="q-topic-badge">Forces &amp; Motion</span>
+                  <span class="q-diff-badge" id="q-diff-badge">Tier 1 • Foundations</span>
+                </div>
+                <div class="q-actions-top">
+                  <span class="adaptive-reason-pill" id="q-adaptive-reason" title="Why the adaptive engine picked this question">Adapting to your level</span>
+                  <button class="icon-btn-sm" id="btn-bookmark-q" type="button" title="Bookmark question for review">☆</button>
+                </div>
+              </div>
+
+              <!-- Buzzer Timer & Progress Bar -->
+              <div class="buzzer-hud hidden" id="buzzer-hud">
+                <div class="buzzer-status-row">
+                  <span class="buzzer-state" id="buzzer-state-label">Moderator reading... Press SPACE to buzz!</span>
+                  <span class="buzzer-timer mono" id="buzzer-timer-text">5.0s</span>
+                </div>
+                <div class="timer-track">
+                  <div class="timer-fill" id="buzzer-timer-fill"></div>
+                </div>
+              </div>
+
+              <!-- Question Stem -->
+              <div class="q-format-line">
+                <span class="q-format-tag" id="q-format-tag">Multiple Choice</span>
+                <span class="q-topic-mastery" id="q-topic-mastery">Topic Mastery: 50%</span>
+              </div>
+
+              <div class="q-stem" id="q-stem">
+                Loading your adaptive question...
+              </div>
+
+              <!-- Buzzer Controls (only visible in Buzzer mode before buzzing) -->
+              <div class="buzzer-action-area hidden" id="buzzer-action-area">
+                <button class="btn-buzz" id="btn-buzz" type="button">
+                  <span class="buzz-ring"></span>
+                  <span class="buzz-text">BUZZ IN</span>
+                  <kbd class="buzz-kbd">SPACE</kbd>
+                </button>
+                <div class="buzzer-speed-controls">
+                  <span class="muted small">Read speed:</span>
+                  <button class="speed-chip" data-speed="slow" type="button">Slow</button>
+                  <button class="speed-chip active" data-speed="normal" type="button">Normal</button>
+                  <button class="speed-chip" data-speed="fast" type="button">Fast</button>
+                </div>
+              </div>
+
+              <!-- Answer Choices (Multiple Choice W/X/Y/Z) -->
+              <div class="choices-grid" id="choices-grid">
+                <!-- Rendered by JS -->
+              </div>
+
+              <!-- Short Answer Form -->
+              <form class="short-answer-form hidden" id="short-answer-form" autocomplete="off">
+                <div class="short-input-wrap">
+                  <input
+                    type="text"
+                    id="short-answer-input"
+                    class="short-input"
+                    placeholder="Type your concise Science Bowl answer..."
+                    aria-label="Short answer input"
+                  />
+                  <button class="btn btn-primary" id="btn-submit-short" type="submit">Submit Answer</button>
+                </div>
+                <p class="muted small">Accepts common units, equivalent phrasing, and standard scientific symbols.</p>
+              </form>
+
+              <!-- Hint Box (Coach Mode) -->
+              <div class="hint-row" id="hint-row">
+                <button class="btn btn-ghost btn-sm" id="btn-show-hint" type="button">💡 Need a Hint?</button>
+                <button class="btn btn-ghost btn-sm" id="btn-teach-topic-now" type="button">📖 Study This Topic First</button>
+                <button class="btn btn-ghost btn-sm" id="btn-skip-q" type="button">Skip →</button>
+              </div>
+              <div class="hint-box hidden" id="hint-box"></div>
+
+              <!-- Feedback & Teaching Panel (shown after answering) -->
+              <div class="feedback-panel hidden" id="feedback-panel">
+                <div class="feedback-header" id="feedback-header">
+                  <div class="feedback-verdict">
+                    <span class="verdict-icon" id="verdict-icon">✓</span>
+                    <div>
+                      <h3 id="verdict-title">Correct! +4 Points</h3>
+                      <p id="verdict-subtitle" class="muted small"></p>
+                    </div>
+                  </div>
+                  <div class="feedback-header-actions">
+                    <button class="btn btn-ghost btn-sm hidden" id="btn-override-correct" type="button">My answer meant the same ✓</button>
+                    <button class="btn btn-primary" id="btn-next-question" type="button">Next Question →</button>
+                  </div>
+                </div>
+
+                <div class="teaching-breakdown">
+                  <div class="teach-block">
+                    <h4>Why this is the answer</h4>
+                    <p id="fb-explanation"></p>
+                  </div>
+
+                  <div class="teach-grid-2">
+                    <div class="teach-subcard buzzword-card">
+                      <h4>🎯 NSB Buzzword Triggers</h4>
+                      <div id="fb-buzzwords" class="buzzword-tags"></div>
+                      <p id="fb-strategy" class="small"></p>
+                    </div>
+
+                    <div class="teach-subcard concept-card">
+                      <h4>🧠 Core Concept &amp; Formula</h4>
+                      <div id="fb-formula" class="formula-box hidden"></div>
+                      <p id="fb-takeaway" class="small"></p>
+                      <button class="btn btn-secondary btn-sm" id="btn-open-topic-lesson" type="button">
+                        Open Interactive Lab &amp; Lesson →
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Right Sidebar: Live Adaptive Coach Telemetry -->
+          <aside class="arena-sidebar">
+            <div class="sidebar-card">
+              <h3>Adaptive Coach</h3>
+              <div class="mastery-ring-wrap">
+                <div class="mastery-gauge">
+                  <svg viewBox="0 0 100 100" class="gauge-svg">
+                    <circle cx="50" cy="50" r="42" class="gauge-bg"></circle>
+                    <circle cx="50" cy="50" r="42" class="gauge-fg" id="sidebar-gauge-fg" stroke-dasharray="263.89" stroke-dashoffset="131.9"></circle>
+                  </svg>
+                  <div class="gauge-center">
+                    <span class="gauge-val" id="sidebar-mastery-pct">50%</span>
+                    <span class="gauge-sub">Overall</span>
+                  </div>
+                </div>
+                <div class="gauge-meta">
+                  <div class="gauge-tier" id="sidebar-tier-name">Foundations</div>
+                  <p class="small muted" id="sidebar-coach-tip">Answer questions to calibrate your adaptive level across topics.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <div class="sidebar-card-head">
+                <h3>Active Topics</h3>
+                <span class="small muted">Click to focus</span>
+              </div>
+              <div class="topic-progress-list" id="sidebar-topic-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <h3>Keyboard Shortcuts</h3>
+              <ul class="shortcut-list">
+                <li><span>Buzz In (Buzzer Mode)</span><kbd>Space</kbd></li>
+                <li><span>Multiple Choice</span><span><kbd>W</kbd> <kbd>X</kbd> <kbd>Y</kbd> <kbd>Z</kbd></span></li>
+                <li><span>Next Question</span><kbd>Enter</kbd></li>
+                <li><span>Show Hint (Coach)</span><kbd>H</kbd></li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== LEARN LAB VIEW ==================== -->
+      <section id="view-learn" class="view">
+        <div class="learn-header-bar">
+          <div>
+            <h1>Interactive Learn Lab</h1>
+            <p class="muted">Master concepts before or between rounds with visual explanations, live mini-simulations, and NSB buzzword cheat sheets.</p>
+          </div>
+          <div class="learn-subject-filters" id="learn-subject-filters">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <div class="learn-layout">
+          <aside class="learn-topic-rail" id="learn-topic-rail">
+            <!-- Topic cards list -->
+          </aside>
+
+          <article class="lesson-stage" id="lesson-stage">
+            <!-- Selected interactive lesson + mini-lab + quick check -->
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== PROGRESS / MASTERY VIEW ==================== -->
+      <section id="view-progress" class="view">
+        <div class="progress-header">
+          <div>
+            <h1>Adaptive Mastery Dashboard</h1>
+            <p class="muted">Track your growth across subjects, spot weak areas, and review bookmarked questions.</p>
+          </div>
+          <button class="btn btn-ghost btn-sm danger-text" id="btn-reset-progress" type="button">Reset All Progress</button>
+        </div>
+
+        <div class="kpi-grid" id="progress-kpi-grid">
+          <!-- KPIs -->
+        </div>
+
+        <div class="two-col-grid">
+          <section class="panel">
+            <div class="panel-header compact">
+              <h2>Topic Mastery Breakdown</h2>
+              <span class="small muted">Sorted by priority to study</span>
+            </div>
+            <div id="mastery-heatmap-list" class="heatmap-list">
+              <!-- Bars per topic with Practice & Study actions -->
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header compact">
+              <h2>Bookmarked &amp; Missed Review Deck</h2>
+              <span class="count-badge" id="bookmark-count-badge">0 saved</span>
+            </div>
+            <div id="review-deck-list" class="review-deck-list">
+              <!-- Bookmarked / frequently missed questions -->
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- Quick Subject Modal (accessible from Practice bar) -->
+    <div class="modal-backdrop hidden" id="subject-modal">
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-subjects-title">
+        <div class="modal-head">
+          <h2 id="modal-subjects-title">Select Active Subjects (1–4)</h2>
+          <button class="icon-btn-sm" id="btn-close-subject-modal" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="subject-grid compact-grid" id="modal-subject-grid"></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-primary" id="btn-apply-subjects" type="button">Apply &amp; Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Modular App Scripts (classic scripts for zero-server file:// AND http:// compatibility) -->
+  <script src="js/data-physical.js"></script>
+  <script src="js/data-biology.js"></script>
+  <script src="js/data-other.js"></script>
+  <script src="js/labs.js"></script>
+  <script src="js/adaptive.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
